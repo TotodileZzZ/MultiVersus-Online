@@ -23,6 +23,9 @@ public static class AccessHosting
         builder.AddSetting<Epic.EpicSettings>("Epic");
         // The OVS Dev badge's OVSDev stat (Inventory/Ownership.cs).
         builder.AddSetting<Inventory.OwnershipSettings>("Ownership");
+        // Generated names become the Steam profile's (SteamNames.cs); off unless turned on.
+        builder.AddSetting<SteamNameSettings>("SteamNames");
+        builder.Services.AddHttpClient(SteamNames.HttpClient, c => c.Timeout = TimeSpan.FromSeconds(3));
         builder.Services.TryAddSingleton(TimeProvider.System);
         builder.AddBans();
         builder.Services.AddHostedService<BanLoader>();

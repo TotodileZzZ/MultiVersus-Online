@@ -118,7 +118,15 @@ internal sealed class CalendarService(IClientUpdateGate gate, IOptionsMonitor<Cl
     {
         using var stream = typeof(CalendarService).Assembly.GetManifestResourceStream("OpenVersus.Server.Core.Calendar.calendar-events.json")
             ?? throw new InvalidOperationException("calendar-events.json is not embedded");
-        return JsonNode.Parse(stream)!;
+        var calendar = JsonNode.Parse(stream)!;
+        // Players are named after their Steam profile here (Access/SteamNames.cs): no card sends them to a website to rename.
+        var events = calendar["body"]!["Events"]!.AsArray();
+        foreach (var card in events.Where(e => ((string?)e?["data"]?["actionData"]?["website"])?.EndsWith("/namechange", StringComparison.Ordinal) == true).ToList())
+        {
+            events.Remove(card);
+        }
+
+        return calendar;
     }
 }
 

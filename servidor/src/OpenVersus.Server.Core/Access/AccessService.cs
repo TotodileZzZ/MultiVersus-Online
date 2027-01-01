@@ -261,6 +261,22 @@ internal sealed partial class AccessService(
                 break;
         }
 
+        // A player who never chose a name is called what Steam calls them, once their Steam id is proved (SteamNames.cs).
+        string? steamName = null;
+        string provedSteam = IdentityRules.Normalize(IdentityKind.Steam, player.Str("steamId"));
+        if (forced is null && RandomName().IsMatch(name) && provedSteam.Length > 0
+            && ((identity.SteamVerified && identity.SteamId == provedSteam) || StoredSteamProved(player.Document, provedSteam))
+            && services.GetService<IOptionsMonitor<SteamNameSettings>>()?.CurrentValue.Enabled == true
+            && services.GetService<IHttpClientFactory>() is { } https)
+        {
+            steamName = await SteamNames.FindAsync(https.CreateClient(SteamNames.HttpClient), provedSteam, player.Id, players, names, log, ct);
+            if (steamName is not null)
+            {
+                player.Set("name", steamName);
+                log.LogInformation("Player {Player} is named after their Steam profile: {Name}", id, steamName);
+            }
+        }
+
         // A ranked set left over from before a restart.
         if (await redis.StringGetAsync($"player_ranked_set:{id}") is { HasValue: true } staleSet && staleSet.ToString().Length > 0)
         {
@@ -301,6 +317,11 @@ internal sealed partial class AccessService(
         if (forced is not null)
         {
             await NameHistory.PushAsync(players, player.Id, name, forced, ip, "login", now.UtcDateTime, ct);
+        }
+
+        if (steamName is not null)
+        {
+            await NameHistory.PushAsync(players, player.Id, name, steamName, ip, "steam", now.UtcDateTime, ct);
         }
 
         if (isNew)

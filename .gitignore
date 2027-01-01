@@ -1,0 +1,7 @@
+pacote/rede.txt
+pacote/MultiVersus*
+*.zip
+bin/
+obj/
+*.env
+*.pem

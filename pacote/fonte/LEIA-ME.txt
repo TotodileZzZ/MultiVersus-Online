@@ -1,0 +1,39 @@
+﻿MULTIVERSUS ONLINE - SERVIDOR DE AMIGOS
+=======================================
+
+Você precisa de:
+  - Windows 10 ou 11;
+  - MultiVersus instalado pela SUA conta da Steam (tem que já estar na sua
+    biblioteca);
+  - cerca de 1 GB livre.
+
+1) ENTRAR NA NOSSA REDE
+   - Instale o ZeroTier pelo site oficial: https://www.zerotier.com/download/
+   - Clique no ícone dele perto do relógio > Join New Network.
+   - Digite:  NUMERO-DA-REDE   e confirme. Se o Windows perguntar se a rede
+     é confiável, pode responder Sim.
+   Não passe esse número para outras pessoas.
+
+2) INSTALAR
+   - Extraia o zip inteiro (não rode de dentro do zip).
+   - Com o jogo fechado, abra INSTALAR.cmd.
+   - No fim deve aparecer "Servidor encontrado".
+
+3) PRIMEIRA VEZ NO JOGO
+   - Abra o MultiVersus pela Steam. Na primeira vez ele baixa uns 380 MB e
+     pode fechar sozinho. Se fechar, abra de novo.
+   - Se o Firewall do Windows perguntar sobre "OVS.Rollback.Node", marque as
+     redes privadas e públicas e permita. É por ele que um jogo fala com o
+     outro.
+   - Seu nome no jogo será o da sua Steam.
+
+4) JOGAR
+   - Os dois entram no jogo, um cria uma Partida Personalizada e o outro
+     entra com o código da sala.
+   - NÃO compre nada na loja do jogo: a compra faz o jogo fechar.
+
+PARA TIRAR TUDO: abra REMOVER.cmd. O que havia antes volta.
+
+Se o antivírus reclamar, não desligue: mande um print.
+Este pacote é gratuito. O mod é o OpenVersus (licença MIT, em "arquivos"),
+ajustado para o nosso servidor. MultiVersus pertence à Warner Bros.

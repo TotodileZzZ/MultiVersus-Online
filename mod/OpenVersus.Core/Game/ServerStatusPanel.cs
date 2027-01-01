@@ -47,6 +47,7 @@ public sealed unsafe class ServerStatusPanel(string serverUrl, IHttpTransport ht
     private const int MaxCreateFailures = 5;
     private const string WidgetClassName = "WBP_OVS_ServerStatus_C";
     private readonly HashSet<string> _logged = [];
+    private NameButtonHider? _nameButton;
 
     // OVS_SetStatus's inputs by name, lowercased (the engine may keep another spelling: Update), ints and bools apart.
     internal sealed record Status(IReadOnlyDictionary<string, int> Numbers, IReadOnlyDictionary<string, bool> Flags);
@@ -200,6 +201,9 @@ public sealed unsafe class ServerStatusPanel(string serverUrl, IHttpTransport ht
             _lastScreen = screenId;
             log.Info($"[ServerPanel] screen {(screenId.Length > 0 ? screenId : "(none)")}");
         }
+
+        _nameButton ??= new NameButtonHider(finder, image, log, LoadClass);
+        _nameButton.Tick(screenId, state);
 
         // Only the main menu: every other screen and every match hide it, and only the main menu fetches.
         _onFrontend = state != 0 && screenId == HomeScreen;

@@ -1,0 +1,65 @@
+# MultiVersus Online
+
+Servidor próprio do MultiVersus, desligado pela Warner, para jogar com amigos. Projeto gratuito e para aprendizado,
+feito sobre o [OpenVersus](https://github.com/openversus) (licença MIT).
+
+## O que tem aqui
+
+| Pasta | O que é | Base |
+| --- | --- | --- |
+| `servidor/` | login, salas, filas, perfil e loja (C#/.NET 10, MongoDB e Redis, em Docker) | `openversus/ovs-http-server` |
+| `partida/` | a luta em si: o nó P2P, o servidor reserva e o ponto de encontro | `openversus/ovs-rollback-server` |
+| `mod/` | o mod do jogo no PC (arquivo `.asi`) | `openversus/ovs-client` |
+| `pacote/` | instalador para mandar a um amigo | nosso |
+| `notebook/` | scripts para instalar e configurar no servidor | nosso |
+| `catalogo/` | gera a lista de personagens e itens que o banco novo precisa | nosso |
+
+O primeiro commit é o código original, com a versão exata de cada parte. Do segundo em diante estão as nossas mudanças.
+
+## Nossas mudanças
+
+- Quem entra recebe o nome público da Steam em vez de `OpenVersus_123...`.
+- Saíram o cartão, o link e o botão que levavam à página externa de trocar o nome.
+- Catálogo com 1869 itens, sem o qual nenhum personagem aparece liberado.
+- O nó P2P confia no nosso servidor e na nossa chave pública (`partida/pki/casa`).
+
+## Situação em 01/01/2027
+
+| | |
+| --- | --- |
+| Login, menus e personagens no PC | funcionando |
+| Luta contra bot em sala personalizada | funcionando |
+| Luta entre dois PCs | falta testar |
+| Filas e ranqueada | falta testar |
+| PS5 | em análise |
+| Comprar na loja | fecha o jogo (também no OpenVersus) |
+
+## Colocar no ar
+
+No servidor (Debian), com `servidor/`, `partida/` e os scripts em `~/multiversus-local`:
+
+1. `sudo bash scripts/instalar-docker.sh`
+2. `bash scripts/gerar-config.sh <IP do servidor>` cria as senhas e chaves **na própria máquina**.
+3. `bash scripts/construir.sh`
+4. `servidor/deploy/ovs.sh check` e depois `servidor/deploy/ovs.sh up`
+5. `bash scripts/carregar-catalogo.sh`
+6. No `env/services.env`: `SteamNames__Enabled=true`, para usar o nome da Steam.
+
+Portas: 8000 e 3001 (TCP), 41234 e 41235 (UDP).
+
+## Compilar no Windows
+
+- **Mod:** `mod/build.ps1 publish` (.NET 10 e C++ do Visual Studio; o `vswhere.exe` precisa estar no PATH).
+- **Nó:** em `partida/`,
+  `dotnet publish OVSRollbackNode/OVSRollbackNode.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:IncludeNativeLibrariesForSelfExtract=true "-p:NodeTrust=<endereço> <chave pública>" -p:NodeVersion=<versão do mod> -o out/node-win-x64`.
+  A versão tem de ser igual à do mod, senão ele troca o nó pelo oficial.
+- **Pacote do amigo:** `pacote/montar.sh <pasta do mod oficial extraído>`, com o número da rede em `pacote/rede.txt`.
+
+## O que não está aqui
+
+Senhas, a chave privada, o número da rede ZeroTier e arquivos do jogo.
+
+## Licenças
+
+O código do OpenVersus é MIT (veja o `LICENSE` de cada pasta). MultiVersus e seus personagens são da Warner Bros.;
+este projeto não tem ligação com ela.
