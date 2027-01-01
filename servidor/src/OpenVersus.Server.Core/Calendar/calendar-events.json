@@ -3,82 +3,6 @@
     "Events": [
       {
         "start_at": {
-          "_hydra_unix_date": 1738688400
-        },
-        "end_at": {
-          "_hydra_unix_date": 1893456000
-        },
-        "data": {
-          "featured": false,
-          "display_in_modal": true,
-          "description": {
-            "localizations": {
-              "s5_battlepass_message_description": "As a token of gratitude to our players, we are giving all players the Season 5 Premium Battlepass FOR FREE. Go claim Aquaman now!\n\nLog in every week and complete missions and earn over 70 rewards including Variants, Ringouts, Gleamium, Emotes, and more."
-            }
-          },
-          "priority": 1100,
-          "slug": "",
-          "title": {
-            "localizations": {
-              "s5_battlepass_message_title": "S5 Free Battle Pass"
-            }
-          },
-          "titleSmall": {
-            "localizations": {
-              "s5_battlepass_message_smalltitle": "Token of Appreciation"
-            }
-          },
-          "smallImage": "s5-bp-carousel-thumbnail",
-          "largeImage": "s5-bp-carousel-keyart",
-          "actionData": {
-            "actionButtonTitle": {
-              "localizations": {
-                "carousel_button_title": "Check it out!"
-              }
-            },
-            "isActionable": true,
-            "website": "multiversus://battlepass"
-          }
-        },
-        "tags": [],
-        "entry": {
-          "id": "67a167b43047eb97555ae04e",
-          "root_entry_id": "67a167b43047eb97555ae04e",
-          "name": "S5 Battle Pass Free Message",
-          "calendar_type_slug": "carousel",
-          "entry_type": "one-time",
-          "deleted": false,
-          "task_start_at": {
-            "_hydra_unix_date": 1738688400
-          }
-        },
-        "disabled": false,
-        "event_record_id": "67a24791dd7f3f9f39c99973",
-        "state": "running",
-        "controlled_features": [
-          {
-            "feature_name": "global_message",
-            "feature_settings": {
-              "global_message_lookups": [
-                {
-                  "slug": "carousel-entries",
-                  "id": "67a167396618b602e660f62b"
-                }
-              ],
-              "features": [
-                {
-                  "global_message_feature_name": "enabled",
-                  "global_message_feature_value": true
-                }
-              ]
-            }
-          }
-        ],
-        "controlled_data": [],
-        "event_type": "carousel-entry"
-      },
-      {
-        "start_at": {
           "_hydra_unix_date": "{{start}}"
         },
         "end_at": null,
@@ -102,8 +26,8 @@
               "ovs_update_required_small_title": "Update Required"
             }
           },
-          "smallImage": "s5-bp-carousel-thumbnail",
-          "largeImage": "s5-bp-carousel-keyart",
+          "smallImage": "openversus-update-required-thumbnail",
+          "largeImage": "openversus-update-required-keyart",
           "actionData": {
             "actionButtonTitle": {
               "localizations": {

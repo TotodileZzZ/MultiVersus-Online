@@ -225,7 +225,7 @@ static bool pular(const Troca *t)
     return true;
 }
 /* ---- PS5 nativo ---- */
-static bool gravavel_dado(void *onde)
+bool gravavel_dado(void *onde)
 {
     uintptr_t p = (uintptr_t)onde & ~(uintptr_t)(PAGINA - 1); int r = sceKernelMprotect((void *)p, PAGINA, 3);
     if (r < 0) VEZES(5, "o console nao deixou alterar a tabela %p (0x%08x)", onde, r);

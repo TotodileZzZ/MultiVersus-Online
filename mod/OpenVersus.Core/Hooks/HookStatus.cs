@@ -32,6 +32,8 @@ public sealed class HookStatus
     public bool LabRandomFighter { get; set; }
     /// <summary>The post-match freeze is patched out (<see cref="PostMatchFreezePatch"/>).</summary>
     public bool PostMatchFreeze { get; set; }
+    /// <summary>The home panel leaves the account card out (<see cref="AccountCardPatch"/>).</summary>
+    public bool AccountCard { get; set; }
     /// <summary>Every call to the sunset check is patched out (<see cref="SunsetCallersPatch"/>); false if any site failed.</summary>
     public bool SunsetCallers { get; set; }
     /// <summary>The game's WB telemetry is stopped: its send function never sends (<see cref="TelemetryPatch"/>).</summary>
@@ -56,7 +58,7 @@ public sealed class HookStatus
 
     /// <summary>Every flag as name=value on one line, for the log.</summary>
     public override string ToString() =>
-        $"sigcheck={AntiSigCheck} gameEndpoint={GameEndpointSwap} prodEndpoint={ProdEndpointSwap} sunset={SunsetDate} ue={UeFuncs} dialog={Dialog} notifs={Notifications} stocks={Stocks} friendlyFire={FriendlyFire} creatorCredits={CreatorCredits} labRandom={LabRandomFighter} postMatchFreeze={PostMatchFreeze} sunsetCallers={SunsetCallers} requestHeaders={RequestHeaders} telemetryOff={TelemetryOff} telemetryRecordOff={TelemetryRecordOff} telemetryShopOff={TelemetryShopOff} pvpBotsOff={PvPBotsOff} hydraZstd={HydraZstd} gameExit={GameExit} inputDelay={InputDelay}";
+        $"sigcheck={AntiSigCheck} gameEndpoint={GameEndpointSwap} prodEndpoint={ProdEndpointSwap} sunset={SunsetDate} ue={UeFuncs} dialog={Dialog} notifs={Notifications} stocks={Stocks} friendlyFire={FriendlyFire} creatorCredits={CreatorCredits} labRandom={LabRandomFighter} postMatchFreeze={PostMatchFreeze} accountCard={AccountCard} sunsetCallers={SunsetCallers} requestHeaders={RequestHeaders} telemetryOff={TelemetryOff} telemetryRecordOff={TelemetryRecordOff} telemetryShopOff={TelemetryShopOff} pvpBotsOff={PvPBotsOff} hydraZstd={HydraZstd} gameExit={GameExit} inputDelay={InputDelay}";
 }
 
 /// <summary>What every hook needs: the image, the pattern resolver, the settings and the log.</summary>

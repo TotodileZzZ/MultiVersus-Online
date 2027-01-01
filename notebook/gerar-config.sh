@@ -28,6 +28,10 @@ Modes__Ranked2v2Mutators=
 Ffa__Mutators=
 TestingGrounds__Enabled=false
 Twosday__Enabled=false
+Menus__BattlePass=false
+Menus__Store=false
+Menus__MaxMastery=true
+Menus__Gleamium=0
 Clients__RequiredPaks=off
 X
 sed "s|^MONGO_INITDB_ROOT_PASSWORD=.*|MONGO_INITDB_ROOT_PASSWORD=$MONGO|" "$D/env/mongo.env.example" > "$B/env/mongo.env"

@@ -177,6 +177,9 @@ public sealed class Settings
         public static readonly SettingDef NotificationsPattern = SettingDef.Pattern("Patterns.MVS", "Notifications", "FF 50 ? F3 0F 10 ? ? ? ? ? 48 8B ? F3 0F ? ? ? E8");
         /// <summary>Finds the post-match early return, for <see cref="Hooks.PostMatchFreezePatch"/>.</summary>
         public static readonly SettingDef PostMatchFreezePattern = SettingDef.Pattern("Patterns.MVS", "PostMatchFreeze", "45 3B F8 75 11 0F B6 83 F1 05 00 00 2C 07 3C 02 0F 86 ? ? ? ?");
+
+        /// <summary>Finds where the home panel adds the account card, for <see cref="Hooks.AccountCardPatch"/>.</summary>
+        public static readonly SettingDef AccountCardPattern = SettingDef.Pattern("Patterns.MVS", "AccountCard", "48 8B CD E8 ? ? ? ? 84 C0 0F 84 A7 00 00 00 48 8B 94 24 80 00 00 00 48 8B CD E8");
         // Servers
         /// <summary>The OpenVersus server: the game-server endpoint, and where the notification poller, identity registration and update check go.</summary>
         public static readonly SettingDef ServerUrl = SettingDef.Str("Server.Game", "ServerUrl", OvsVersion.DefaultServerUrl);
@@ -235,6 +238,7 @@ public sealed class Settings
         Rows.FighterInstancePattern,
         Rows.NotificationsPattern,
         Rows.PostMatchFreezePattern,
+        Rows.AccountCardPattern,
         Rows.ShowConsole,
         Rows.DebugPause,
         Rows.DebugLogging,

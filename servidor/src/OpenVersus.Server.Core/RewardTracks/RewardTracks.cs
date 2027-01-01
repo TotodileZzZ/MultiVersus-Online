@@ -48,7 +48,11 @@ public sealed class RewardTrackSettings
     public static bool IsMastery(string slug) => slug.StartsWith("mrt_mastery_", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Whether <paramref name="slug"/> is each player's own under these settings (else the fixed answer's).</summary>
-    public bool Governs(string slug) => IsMastery(slug) ? CharacterMastery : PerPlayer;
+    public bool Governs(string slug) => IsMastery(slug) ? CharacterMastery : PerPlayer && !IsFighterRoad(slug);
+
+    /// <summary>Whether <paramref name="slug"/> is a Fighter Road: a dead feature nobody can earn XP for, always answered
+    /// as the fixed answer has it (complete), so the home screen has no card for it.</summary>
+    public static bool IsFighterRoad(string slug) => slug is "MRT_BaseRosterFighterRoad" or "MRT_FighterRoadV2";
 
     /// <summary>Whether any track is each player's own.</summary>
     public bool Any => PerPlayer || CharacterMastery;
@@ -110,11 +114,12 @@ internal sealed class RewardTrackService(IServiceProvider services, ILogger<Rewa
     {
         var settings = Settings;
         var stored = await StoredAsync(accountId, ct);
+        bool maxed = Menus.MenuRules.Of(services).MaxMastery;
         var states = new JsonArray();
         foreach (var track in s_tracks.Value)
         {
             string slug = track["TrackSlug"]?.GetValue<string>() ?? "";
-            states.Add(settings.Governs(slug) ? Entry(track, Floored(slug, stored?[slug] as JsonObject ?? Initial(slug), settings.AccountLevelFloor)) : track.DeepClone());
+            states.Add(settings.Governs(slug) ? Entry(track, Floored(slug, stored?[slug] as JsonObject ?? Initial(slug), settings.AccountLevelFloor)) : maxed && RewardTrackSettings.IsMastery(slug) ? Maxed(slug, track) : track.DeepClone());
         }
 
         return new JsonObject { ["body"] = new JsonObject { ["RewardTrackStates"] = states }, ["metadata"] = null, ["return_code"] = 0 };
@@ -276,6 +281,24 @@ internal sealed class RewardTrackService(IServiceProvider services, ILogger<Rewa
             .Where(t => t["TrackSlug"] is JsonValue v && v.TryGetValue(out string? slug) && slugs.Contains(slug) && tracks[slug] is JsonObject)
             .Select(t => Entry(t, tracks[t["TrackSlug"]!.GetValue<string>()]!.AsObject()))
             .ToList();
+
+    /// <summary>A level track filled (Menus:MaxMastery): the last tier's score, every tier completed and every reward claimed.
+    /// The tier from InfiniteTierThreshold on counts as claimed by HighestClaimedInifiniteTier, not by its rewards.</summary>
+    internal static JsonObject Maxed(string slug, JsonObject track)
+    {
+        var tiers = (HissTables.Data("milestone-reward-tracks", slug)?["Tiers"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var full = (JsonObject)track.DeepClone();
+        if (tiers.Count == 0)
+        {
+            return full;
+        }
+
+        full["CurrentScore"] = (long)tiers.Max(t => RiftsNumber(t["ScoreThreshold"]) ?? 0);
+        full["CompletedTiers"] = new JsonArray(tiers.Select(t => t["TierGuid"]?.DeepClone()).ToArray());
+        full["ClaimedRewards"] = new JsonArray(tiers.SelectMany(t => (t["Rewards"] as JsonArray ?? []).OfType<JsonObject>()).Select(r => r["RewardGuid"]?.DeepClone()).ToArray());
+        full["HighestClaimedInifiniteTier"] = RiftsNumber(track["InfiniteTierThreshold"]) is >= 0 ? tiers.Count - 1 : -1;
+        return full;
+    }
 
     private static long Score(JsonObject state) => (long)(RiftsNumber(state["CurrentScore"]) ?? 0);
 

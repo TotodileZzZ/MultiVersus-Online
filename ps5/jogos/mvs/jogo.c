@@ -88,11 +88,39 @@ static void *data_longe(void *x)
     }
     return 0;
 }
+/* Cartao "progressao da conta" da tela inicial: o jogo so o mostra com o recurso Fighter Road desligado; ligado e completo, nada.
+   Tres funcoes montam o painel, chamadas por tabelas (dado). Nas nossas, ligamos o "forcar Fighter Road" so enquanto ele monta;
+   o resto do jogo segue com o recurso desligado. O servidor responde as duas trilhas completas. */
+#define FORCAR 0x85c0318u                       /* -> os dois valores (linha do jogo e as outras) */
+typedef uint64_t (*Painel)(void *, void *, void *, void *);
+static const struct { uint32_t slot, funcao; } PAINEL[3] = { { 0x7a1e960, 0x20bb060 }, { 0x7c52598, 0x20bb760 }, { 0x7c525a0, 0x20bb800 } };
+static uint64_t montar(int i, void *a, void *b, void *c, void *d)
+{
+    volatile uint8_t *f = *(volatile uint8_t **)(g_eboot + FORCAR); uint8_t x = 0, y = 0;
+    if (f) { x = f[0]; y = f[1]; f[0] = f[1] = 1; }
+    uint64_t r = ((Painel)(g_eboot + PAINEL[i].funcao))(a, b, c, d);
+    if (f) { f[0] = x; f[1] = y; }
+    VEZES(3, "tela inicial montada sem o cartao da conta (%d, %s)", i, f ? "ok" : "sem a variavel");
+    return r;
+}
+static uint64_t painel0(void *a, void *b, void *c, void *d) { return montar(0, a, b, c, d); }
+static uint64_t painel1(void *a, void *b, void *c, void *d) { return montar(1, a, b, c, d); }
+static uint64_t painel2(void *a, void *b, void *c, void *d) { return montar(2, a, b, c, d); }
+static void sem_cartao(void)
+{
+    const Painel nossas[3] = { painel0, painel1, painel2 };
+    for (int i = 0; i < 3; i++) if (*(uint64_t *)(g_eboot + PAINEL[i].slot) != g_eboot + PAINEL[i].funcao) { lg("cartao da conta: tabela %d diferente, nada trocado", i); return; }
+    for (int i = 0; i < 3; i++) if (!gravavel_dado((void *)(g_eboot + PAINEL[i].slot))) { lg("cartao da conta: nao consegui liberar a tabela %d", i); return; }
+    for (int i = 0; i < 3; i++) *(volatile uint64_t *)(g_eboot + PAINEL[i].slot) = (uint64_t)nossas[i];
+    lg("cartao da conta: 3 tabelas trocadas");
+}
+
 static void extra(uint64_t b)
 {
     (void)b;
     if (!g_servidor_ip) { lg("server.txt precisa ser um IP"); notificar("NAO redirecionado (ver plugin.log)"); return; }
     *(volatile int64_t *)(g_eboot + FIM_DATA) = LONGE; __sync_synchronize(); *(volatile uint8_t *)(g_eboot + FIM_PRONTA) = 1;
+    sem_cartao();
     if (!abre_linha(data_longe, "online_data")) lg("nao consegui abrir a linha da data");
 }
 const Jogo JOGO = {

@@ -140,6 +140,7 @@ internal static class DefaultConfig
         [Settings.Rows.FighterInstancePattern] = "Where the game creates its game instance.",
         [Settings.Rows.NotificationsPattern] = "The game's function that shows a toast notification.",
         [Settings.Rows.PostMatchFreezePattern] = "The post-match freeze (PostMatchFreeze).",
+        [Settings.Rows.AccountCardPattern] = "The home panel's account progression card.",
         [Settings.Rows.ShowConsole] = "Opens a console window beside the game, showing the log as it is written.",
         [Settings.Rows.DebugPause] = "Holds startup at a message box until you click OK (handy for attaching a debugger).",
         [Settings.Rows.DebugLogging] = "With LogLevel = 0, logs at debug level. Otherwise it does nothing.",

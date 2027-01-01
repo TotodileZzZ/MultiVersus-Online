@@ -66,6 +66,7 @@ bool ler_linha(const char *arquivo, char *saida, size_t cap);   /* 1a linha de <
 bool existe(const char *arquivo);
 bool gravavel(void *onde, size_t n);
 void retabelar(void);                 /* PS5 nativo: poe de volta as nossas depois que o sistema carrega uma biblioteca */
+bool gravavel_dado(void *onde);   /* libera a pagina de uma tabela (dado) para escrita */
 /* troca o INICIO de uma funcao do jogo; confere os bytes antes. n >= 14 e em limite de instrucao
    se for voltar para ela; para substituir de vez basta n >= 1 (sao gravados 14 bytes). */
 bool desviar_funcao(uint64_t onde, const uint8_t *orig, size_t n, void *nossa);

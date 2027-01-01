@@ -613,6 +613,8 @@ public sealed class Client
             Status.PostMatchFreeze = Apply("PostMatchFreeze", c, PostMatchFreezePatch.Apply);
         }
 
+        Status.AccountCard = Apply("AccountCard", c, AccountCardPatch.Apply);
+
         // A fairness switch (always its default): the game's input delay follows a smoothed ping and comes back down.
         if (Settings.InputDelayControl)
         {

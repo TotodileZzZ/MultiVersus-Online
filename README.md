@@ -22,8 +22,11 @@ O primeiro commit é o código original, com a versão exata de cada parte. Do s
 - Quem entra recebe o nome público da Steam em vez de `OpenVersus_123...`.
 - Saíram o cartão, o link e o botão que levavam à página externa de trocar o nome.
 - Catálogo com 1869 itens, sem o qual nenhum personagem aparece liberado.
-- **Jogo como era no fim:** saíram as regras, os modos, o painel e os arquivos extras do OpenVersus; voltaram o passe
-  da Temporada 5 e as maestrias da Warner.
+- **Jogo como era no fim:** saíram as regras, os modos, o painel e os arquivos extras do OpenVersus; voltaram
+  as maestrias da Warner.
+- **Sem o que não serve mais**, já que tudo vem liberado: passe e loja desligados, conta e personagens no nível máximo
+  com as recompensas resgatadas, gleamium em 0 e sem o cartão de progresso da tela inicial. Os ajustes são `Menus__*`
+  em `notebook/gerar-config.sh`; o cartão sai pelo mod no PC e pelo plugin no PS5.
 - **PS5:** o plugin leva o jogo ao nosso servidor, sem PSN, passa pela trava de data e evita a queda no fim da luta.
   A conta usa o nome do usuário do console.
 - O nó P2P confia no nosso servidor e na nossa chave pública (`partida/pki/casa`).
@@ -38,7 +41,8 @@ O primeiro commit é o código original, com a versão exata de cada parte. Do s
 | Luta contra bot no PS5 | funcionando |
 | PS5 contra PC, pela fila 1v1 | funcionando |
 | Ranqueada, 2v2 e todos contra todos | falta testar |
-| Comprar na loja | fecha o jogo (também no OpenVersus) |
+| Salas personalizadas | funcionando |
+| Passe e loja | desligados (comprar fechava o jogo) |
 
 ## Colocar no ar
 

@@ -175,6 +175,7 @@ internal sealed class HissService(IServiceProvider services, IOptionsMonitor<His
         var schedule = await Matchmaking.TestingGrounds.ScheduleAsync(services, now);
         return crc + (services.GetService<IOptionsMonitor<HissSettings>>()?.CurrentValue.ContentRevision ?? new HissSettings().ContentRevision)
             + schedule.CrcOffset
+            + Menus.MenuRules.CrcOffset(Menus.MenuRules.Of(services))
             + (Arenas.ArenaHiss.IsEnabled(services) ? Arenas.ArenaHiss.CrcOffset + Arenas.ArenaHiss.BotTimeoutSeconds(services) * Arenas.ArenaHiss.CrcPerBotTimeoutSecond : 0);
     }
 
@@ -194,6 +195,8 @@ internal sealed class HissService(IServiceProvider services, IOptionsMonitor<His
         Matchmaking.TestingGrounds.Schedule schedule, Matchmaking.TestingGroundsSettings testingGroundsRules, bool arenas, int arenaBotTimeout)
     {
         long started = Stopwatch.GetTimestamp();
+        // Its changes are in the Crc, so a build never outlives them.
+        var menus = Menus.MenuRules.Of(services);
         var assets = await DataAssets.EnabledAsync(mongo, CancellationToken.None);
         var values = Values(crc, matchmakingCrc, assets);
         var answer = Fill(values);
@@ -202,6 +205,7 @@ internal sealed class HissService(IServiceProvider services, IOptionsMonitor<His
         Matchmaking.TestingGrounds.ApplyTo(answer, schedule, testingGroundsRules);
         Matchmaking.ModeRules.ApplyTo(answer, CurrentSeason());
         Arenas.ArenaHiss.ApplyTo(answer, arenas, arenaBotTimeout);
+        Menus.MenuRules.ApplyTo(answer, menus);
         byte[] hydra = HydraEncoder.Encode(answer, compression: CompressionLevel.Optimal);
         log.LogInformation("Built the hiss answer for CRC {Crc}: {Assets} data assets, {Bytes} bytes, {Ms:F0} ms",
             crc, assets.Count, hydra.Length, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
@@ -213,6 +217,7 @@ internal sealed class HissService(IServiceProvider services, IOptionsMonitor<His
             Matchmaking.TestingGrounds.ApplyTo(json, schedule, testingGroundsRules);
             Matchmaking.ModeRules.ApplyTo(json, CurrentSeason());
             Arenas.ArenaHiss.ApplyTo(json, arenas, arenaBotTimeout);
+            Menus.MenuRules.ApplyTo(json, menus);
             return Js.Stringify(json);
         });
     }
@@ -368,6 +373,7 @@ public static class HissHosting
         builder.AddSetting<Matchmaking.TestingGroundsSettings>("TestingGrounds");
         builder.AddSetting<Matchmaking.TwosdaySettings>("Twosday");
         builder.AddSetting<Arenas.ArenaSettings>("Arenas");
+        builder.AddSetting<Menus.MenuSettings>("Menus");
         builder.Services.AddSingleton<IHissService, HissService>();
         builder.Services.AddHostedService<HissWarmup>();
         return builder;

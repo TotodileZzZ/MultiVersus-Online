@@ -27,7 +27,7 @@ public interface ILayoutSource
 /// captured account's ownership and purchases (Static/layout-{variant}.json, generated from handlers/layout.ts). Both
 /// forms are made once per process.
 /// </summary>
-internal sealed class FrozenLayoutSource : ILayoutSource
+internal sealed class FrozenLayoutSource(IServiceProvider services) : ILayoutSource
 {
     public IReadOnlySet<string> Variants { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -35,12 +35,16 @@ internal sealed class FrozenLayoutSource : ILayoutSource
         "main-variant", "prestige-variant", "rift-variant", "skin-variant",
     };
 
-    public ValueTask<LayoutAnswer> GetAsync(string variant, string? accountId, bool hydra, CancellationToken ct) =>
-        !Variants.Contains(variant)
-            ? throw new ArgumentOutOfRangeException(nameof(variant), variant, "not a layout this source has")
-            : ValueTask.FromResult(hydra
-                ? new LayoutAnswer(null, StaticResponses.Hydra($"layout-{variant}"))
-                : new LayoutAnswer(StaticResponses.Json($"layout-{variant}"), null));
+    public ValueTask<LayoutAnswer> GetAsync(string variant, string? accountId, bool hydra, CancellationToken ct)
+    {
+        if (!Variants.Contains(variant))
+        {
+            throw new ArgumentOutOfRangeException(nameof(variant), variant, "not a layout this source has");
+        }
+
+        string file = $"layout-{(Menus.MenuRules.Of(services).Store ? variant : Menus.MenuRules.NoLayout)}";
+        return ValueTask.FromResult(hydra ? new LayoutAnswer(null, StaticResponses.Hydra(file)) : new LayoutAnswer(StaticResponses.Json(file), null));
+    }
 }
 
 public static class LayoutHosting

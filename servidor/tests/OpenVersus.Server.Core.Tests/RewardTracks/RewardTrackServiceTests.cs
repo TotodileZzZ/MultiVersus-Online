@@ -56,6 +56,20 @@ public sealed class RewardTrackServiceTests : IAsyncLifetime
     private static JsonObject Track(JsonObject answer, string slug) =>
         States(answer).OfType<JsonObject>().Single(t => t["TrackSlug"]!.GetValue<string>() == slug);
 
+    // The game counts a Fighter Road complete when every reward of every tier is claimed; its home card shows otherwise.
+    [Theory]
+    [InlineData("MRT_BaseRosterFighterRoad")]
+    [InlineData("MRT_FighterRoadV2")]
+    public async Task AFighterRoadIsAnsweredCompleteToEveryone(string slug)
+    {
+        Assert.False(new RewardTrackSettings { PerPlayer = true, CharacterMastery = true }.Governs(slug));
+        var state = Track(await Service().AnswerAsync(ObjectId.GenerateNewId().ToString(), default), slug);
+        var claimed = state["ClaimedRewards"]!.AsArray().Select(r => r!.GetValue<string>()).ToHashSet();
+        var tiers = HissTables.Data("milestone-reward-tracks", slug)!["Tiers"]!.AsArray();
+        Assert.All(tiers.SelectMany(t => t!["Rewards"]!.AsArray()), r => Assert.Contains(r!["RewardGuid"]!.GetValue<string>(), claimed));
+        Assert.Equal(tiers.Count, state["CompletedTiers"]!.AsArray().Count);
+    }
+
     [Fact]
     public void AnAccountBelowTheFloorIsAnsweredAtItAndItsLevelsPayNothing()
     {
@@ -80,7 +94,8 @@ public sealed class RewardTrackServiceTests : IAsyncLifetime
     public async Task NothingCanBeClaimedByAPlayerWhoEarnedNothing()
     {
         var answer = await Service().AnswerAsync(ObjectId.GenerateNewId().ToString(), default);
-        foreach (var track in States(answer).OfType<JsonObject>())
+        // The Fighter Roads are complete for everyone, with every reward claimed (AFighterRoadIsAnsweredCompleteToEveryone).
+        foreach (var track in States(answer).OfType<JsonObject>().Where(t => !RewardTrackSettings.IsFighterRoad(t["TrackSlug"]!.GetValue<string>())))
         {
             Assert.Equal(0, track["CurrentScore"]!.GetValue<int>());
             // Every completed tier's rewards are claimed, but on End Game's battle pass, whose tier 1 (at 0 XP) is a

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using FastEndpoints;
 using Microsoft.Extensions.Options;
+using OpenVersus.Server.Core.Menus;
 using OpenVersus.Server.Core.Missions;
 using OpenVersus.Server.Core.Seasons;
 using OpenVersus.Server.Core.Static;
@@ -28,7 +29,8 @@ public sealed class GetGetHissCalendarEvents : JsonBodyEndpoint
         var calendar = JsonNode.Parse(StaticResponses.Json("ssc-get-hiss-calendar-events"))!;
         bool missions = MissionCalendar.Adjust(calendar, Resolve<IOptionsMonitor<MissionSettings>>().CurrentValue);
         bool ranked = RankedSeasonCalendar.Adjust(calendar, Resolve<IOptionsMonitor<RankedSeasonSettings>>().CurrentValue);
-        return missions || ranked
+        bool menus = MenuRules.AdjustEvents(calendar, MenuRules.Of(HttpContext.RequestServices));
+        return missions || ranked || menus
             ? SendJsonAsync(calendar, ct)
             : SendStaticAsync("ssc-get-hiss-calendar-events", ct);
     }

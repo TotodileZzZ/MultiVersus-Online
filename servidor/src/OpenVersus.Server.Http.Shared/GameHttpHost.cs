@@ -36,6 +36,7 @@ public static class GameHttpHost
         builder.AddSetting<OpenVersus.Server.Core.Matchmaking.ModeRulesSettings>("Modes");
         // And while Arenas is on (its button's feature toggle).
         builder.AddSetting<OpenVersus.Server.Core.Arenas.ArenaSettings>("Arenas");
+        builder.AddSetting<OpenVersus.Server.Core.Menus.MenuSettings>("Menus");
         // The session token check reads these.
         builder.AddSetting<AccessSettings>("Access");
         builder.AddSetting<RealtimeSettings>("Realtime");

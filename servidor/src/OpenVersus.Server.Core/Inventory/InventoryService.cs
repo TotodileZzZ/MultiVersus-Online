@@ -14,7 +14,7 @@ namespace OpenVersus.Server.Core.Inventory;
 // The player's inventory, ported from the TS server's handleProfiles_id_inventory (handlers/profiles.ts) with
 // unlockAll (data/characters.ts), getToastInventoryEntry (data/toast.ts) and loadAssets (loadAssets.ts), branch
 // infinity-war. Every player owns everything (but End Game's restricted items, Ownership.cs): one item per enabled data asset, then one per perk (with every
-// character), one per taunt in the TS taunt list, then Gleamium (9001 for every player, on purpose) and the player's
+// character), one per taunt in the TS taunt list, then Gleamium (Menus:Gleamium, 9001 for every player, on purpose) and the player's
 // toasts. This is the ownership the
 // store layouts will be computed from (docs/FROZEN-ACCOUNT-DATA.md).
 //
@@ -82,7 +82,9 @@ internal sealed class InventoryService(IServiceProvider services, TimeProvider t
             items.Add(Item(accountId, taunt, serverData: null, accountFirst: true));
         }
 
-        items.Add(JsonNode.Parse(s_gleamium.Value));
+        var gleamium = JsonNode.Parse(s_gleamium.Value)!.AsObject();
+        gleamium["count"] = Math.Max(0, Menus.MenuRules.Of(services).Gleamium);
+        items.Add(gleamium);
         items.Add(await ToastAsync(mongo, accountId, ct));
         await AddGrantedAsync(items, accountId, ct);
         return items;
