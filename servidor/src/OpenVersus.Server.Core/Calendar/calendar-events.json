@@ -1,0 +1,310 @@
+{
+  "body": {
+    "Events": [
+      {
+        "start_at": {
+          "_hydra_unix_date": 1738688400
+        },
+        "end_at": {
+          "_hydra_unix_date": 1893456000
+        },
+        "data": {
+          "featured": false,
+          "display_in_modal": true,
+          "description": {
+            "localizations": {
+              "s5_battlepass_message_description": "The community-run revival of MultiVersus. Climb the ranked ladder, work through the battle pass and jump into new modes as they arrive. On our website you can check the leaderboards, watch live matches, see your stats and change your name. Found a bug or have an idea? Tell us in the Discord. Have fun and keep it respectful!"
+            }
+          },
+          "priority": 1100,
+          "slug": "",
+          "title": {
+            "localizations": {
+              "s5_battlepass_message_title": "WELCOME TO OPENVERSUS"
+            }
+          },
+          "titleSmall": {
+            "localizations": {
+              "s5_battlepass_message_smalltitle": "Welcome to OpenVersus"
+            }
+          },
+          "smallImage": "openversus-welcome-thumbnail",
+          "largeImage": "openversus-welcome-keyart",
+          "actionData": {
+            "actionButtonTitle": {
+              "localizations": {
+                "carousel_button_title": "Visit Our Website"
+              }
+            },
+            "isActionable": true,
+            "website": "https://prod.openversus.org/home"
+          }
+        },
+        "tags": [],
+        "entry": {
+          "id": "67a167b43047eb97555ae04e",
+          "root_entry_id": "67a167b43047eb97555ae04e",
+          "name": "OpenVersus Welcome Message",
+          "calendar_type_slug": "carousel",
+          "entry_type": "one-time",
+          "deleted": false,
+          "task_start_at": {
+            "_hydra_unix_date": 1738688400
+          }
+        },
+        "disabled": false,
+        "event_record_id": "67a24791dd7f3f9f39c99973",
+        "state": "running",
+        "controlled_features": [
+          {
+            "feature_name": "global_message",
+            "feature_settings": {
+              "global_message_lookups": [
+                {
+                  "slug": "carousel-entries",
+                  "id": "67a167396618b602e660f62b"
+                }
+              ],
+              "features": [
+                {
+                  "global_message_feature_name": "enabled",
+                  "global_message_feature_value": true
+                }
+              ]
+            }
+          }
+        ],
+        "controlled_data": [],
+        "event_type": "carousel-entry"
+      },
+      {
+        "start_at": {
+          "_hydra_unix_date": 1793836800
+        },
+        "end_at": {
+          "_hydra_unix_date": 1893456000
+        },
+        "data": {
+          "featured": false,
+          "display_in_modal": true,
+          "description": {
+            "localizations": {
+              "ovs_ranked_description": "Ranked 1v1 and 2v2 are open. Ranked plays at Beta Speed, the faster pace of the game's beta, with Shield HP: your shield cracks as it takes hits, breaks if it takes too many and recharges over time. Every set counts toward your rating. Normal 1v1 and 2v2 stay unranked, at the normal speed."
+            }
+          },
+          "priority": 1050,
+          "slug": "",
+          "title": {
+            "localizations": {
+              "ovs_ranked_title": "RANKED IS LIVE"
+            }
+          },
+          "titleSmall": {
+            "localizations": {
+              "ovs_ranked_smalltitle": "Ranked"
+            }
+          },
+          "smallImage": "openversus-ranked-thumbnail",
+          "largeImage": "openversus-ranked-keyart",
+          "actionData": {
+            "actionButtonTitle": {
+              "localizations": {
+                "ovs_ranked_button": "View Leaderboards"
+              }
+            },
+            "isActionable": true,
+            "website": "https://prod.openversus.org/leaderboard"
+          }
+        },
+        "tags": [],
+        "entry": {
+          "id": "6a2a0b0c0d0e0f1011121320",
+          "root_entry_id": "6a2a0b0c0d0e0f1011121320",
+          "name": "OpenVersus Ranked Message",
+          "calendar_type_slug": "carousel",
+          "entry_type": "one-time",
+          "deleted": false,
+          "task_start_at": {
+            "_hydra_unix_date": 1793836800
+          }
+        },
+        "disabled": false,
+        "event_record_id": "6a2a0b0c0d0e0f1011121321",
+        "state": "running",
+        "controlled_features": [
+          {
+            "feature_name": "global_message",
+            "feature_settings": {
+              "global_message_lookups": [
+                {
+                  "slug": "carousel-entries",
+                  "id": "6a2a0b0c0d0e0f1011121322"
+                }
+              ],
+              "features": [
+                {
+                  "global_message_feature_name": "enabled",
+                  "global_message_feature_value": true
+                }
+              ]
+            }
+          }
+        ],
+        "controlled_data": [],
+        "event_type": "carousel-entry"
+      },
+      {
+        "start_at": {
+          "_hydra_unix_date": 1793836800
+        },
+        "end_at": {
+          "_hydra_unix_date": 1893456000
+        },
+        "data": {
+          "featured": false,
+          "display_in_modal": true,
+          "description": {
+            "localizations": {
+              "ovs_namechange_description": "Change it anytime on our website. Open the name change page from the same internet connection you play on. If more than one account plays from it, pick yours, then type your new name. Names can be up to 24 characters and must not already be taken."
+            }
+          },
+          "priority": 1000,
+          "slug": "",
+          "title": {
+            "localizations": {
+              "ovs_namechange_title": "CHANGE YOUR NAME"
+            }
+          },
+          "titleSmall": {
+            "localizations": {
+              "ovs_namechange_smalltitle": "Change Your Name"
+            }
+          },
+          "smallImage": "openversus-namechange-thumbnail",
+          "largeImage": "openversus-namechange-keyart",
+          "actionData": {
+            "actionButtonTitle": {
+              "localizations": {
+                "ovs_namechange_button": "Change My Name"
+              }
+            },
+            "isActionable": true,
+            "website": "https://prod.openversus.org/namechange"
+          }
+        },
+        "tags": [],
+        "entry": {
+          "id": "6a2a0b0c0d0e0f1011121330",
+          "root_entry_id": "6a2a0b0c0d0e0f1011121330",
+          "name": "OpenVersus Name Change Message",
+          "calendar_type_slug": "carousel",
+          "entry_type": "one-time",
+          "deleted": false,
+          "task_start_at": {
+            "_hydra_unix_date": 1793836800
+          }
+        },
+        "disabled": false,
+        "event_record_id": "6a2a0b0c0d0e0f1011121331",
+        "state": "running",
+        "controlled_features": [
+          {
+            "feature_name": "global_message",
+            "feature_settings": {
+              "global_message_lookups": [
+                {
+                  "slug": "carousel-entries",
+                  "id": "6a2a0b0c0d0e0f1011121332"
+                }
+              ],
+              "features": [
+                {
+                  "global_message_feature_name": "enabled",
+                  "global_message_feature_value": true
+                }
+              ]
+            }
+          }
+        ],
+        "controlled_data": [],
+        "event_type": "carousel-entry"
+      },
+      {
+        "start_at": {
+          "_hydra_unix_date": "{{start}}"
+        },
+        "end_at": null,
+        "data": {
+          "featured": false,
+          "display_in_modal": true,
+          "description": {
+            "localizations": {
+              "ovs_update_required_description": "{{updateMessage}}"
+            }
+          },
+          "priority": 1000000,
+          "slug": "ovs-required-update",
+          "title": {
+            "localizations": {
+              "ovs_update_required_title": "OpenVersus Update Required"
+            }
+          },
+          "titleSmall": {
+            "localizations": {
+              "ovs_update_required_small_title": "Update Required"
+            }
+          },
+          "smallImage": "openversus-update-required-thumbnail",
+          "largeImage": "openversus-update-required-keyart",
+          "actionData": {
+            "actionButtonTitle": {
+              "localizations": {
+                "ovs_update_required_button": "Download Update"
+              }
+            },
+            "isActionable": true,
+            "website": "{{updateUrl}}"
+          }
+        },
+        "tags": [],
+        "entry": {
+          "id": "{{entryId}}",
+          "root_entry_id": "{{entryId}}",
+          "name": "OpenVersus Required Update",
+          "calendar_type_slug": "carousel",
+          "entry_type": "one-time",
+          "deleted": false,
+          "task_start_at": {
+            "_hydra_unix_date": "{{start}}"
+          }
+        },
+        "disabled": false,
+        "event_record_id": "{{recordId}}",
+        "state": "running",
+        "controlled_features": [
+          {
+            "feature_name": "global_message",
+            "feature_settings": {
+              "global_message_lookups": [
+                {
+                  "slug": "carousel-entries",
+                  "id": "{{entryId}}"
+                }
+              ],
+              "features": [
+                {
+                  "global_message_feature_name": "enabled",
+                  "global_message_feature_value": true
+                }
+              ]
+            }
+          }
+        ],
+        "controlled_data": [],
+        "event_type": "carousel-entry"
+      }
+    ]
+  },
+  "metadata": null,
+  "return_code": 0
+}

@@ -1,0 +1,8 @@
+{
+  "entrypoint": "\"dotnet\", \"OVS.Rollback.Server.dll\", \"CHANGEMEDEFAULTPORT\"",
+  "image": "ovs-rollback-server-csharp:latest",
+  "ovs_server": "CHANGEMEDEFAULTOVSSERVER",
+  "port": 0,
+  "servicename": "ovs-rollback-server-csharp",
+  "created_at": 0
+}

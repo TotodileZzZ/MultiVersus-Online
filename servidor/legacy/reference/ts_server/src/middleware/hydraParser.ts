@@ -1,0 +1,62 @@
+import { logger } from "../config/logger";
+import { NextFunction, Request, Response } from "express";
+import { HydraDecoder, HydraEncoder } from "mvs-dump";
+export const HYDRA_CONTENT_TYPE = "application/x-ag-binary";
+
+const serviceName = "Middleware.HydraParser";
+const logPrefix: string = `[${serviceName}]:`;
+
+export const hydraDecoderMiddleware = <T>(req: Request, res: Response, next: NextFunction) => {
+  //@ts-ignore
+  if (req.batch) {
+    //logger.info(`${logPrefix} BATCHED_URL: ${req.url}`);
+    next();
+    return;
+  }
+  else {
+    //logger.info(`${logPrefix} URL: ${req.url}`);
+  }
+
+  if (req.headers["content-type"] === HYDRA_CONTENT_TYPE) {
+    const dataChunks: Buffer[] = [];
+    // Listen for data chunks
+    req.on("data", (chunk) => {
+      // TODO : Can we start parsing in smaller chunks?
+      dataChunks.push(chunk);
+    });
+
+    // When all data is received
+    req.on("end", () => {
+      try {
+        // Attempt to parse hydra encoding
+        const binaryData = Buffer.concat(dataChunks);
+        const decodedBody = new HydraDecoder(binaryData).readValue();
+        req.body = decodedBody;
+      }
+      catch (e) {
+        // If parsing fails, handle the error or set req.body to an empty object
+        logger.error(`${logPrefix} Parsing failed ${e}`);
+        req.body = {};
+      }
+      next(); // Call next to move to the next middleware or route handler
+    });
+
+    res.json = (data: T) => {
+      res.setHeader("Content-Type", HYDRA_CONTENT_TYPE);
+      res.setHeader("X-Hydra-Server-Time", (Date.now() / 1000).toString());
+      res.setHeader("X-Hydra-Info", "mvs-infinite");
+
+      const start = performance.now();
+      const encoder = new HydraEncoder();
+      encoder.encodeValue(data as any);
+      const end = performance.now();
+      res.setHeader("X-Hydra-Processing-Time", start - end);
+      res.send(encoder.returnValue());
+      return res;
+    };
+  } else {
+    next();
+  }
+};
+
+export function HydraDecode() {}
