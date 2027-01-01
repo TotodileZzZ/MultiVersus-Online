@@ -74,10 +74,44 @@ public sealed class MenuSettingsTests(GameAppFactory factory) : IClassFixture<Ga
             var claimed = state["ClaimedRewards"]!.AsArray().Select(r => r!.GetValue<string>()).ToHashSet();
             Assert.All(tiers.SelectMany(t => t!["Rewards"]!.AsArray()), r => Assert.Contains(r!["RewardGuid"]!.GetValue<string>(), claimed));
             int from = state["InfiniteTierThreshold"]!.GetValue<int>();
-            Assert.True(from < 0 || state["HighestClaimedInifiniteTier"]!.GetValue<int>() >= tiers.Count - 1);
+            Assert.True(from < 0 || state["HighestClaimedInifiniteTier"]!.GetValue<int>() >= state["CurrentTier"]!.GetValue<int>());
+            Assert.All(data["RewardsForEveryTier"] as JsonArray ?? [], r => Assert.Contains(r!["RewardGuid"]!.GetValue<string>(), claimed));
         }
 
         Assert.Equal(37, full);
+    }
+
+    // A completed tier with a reward left to claim lights the "!" of its menu tab, and with the pass off nothing there
+    // can put it out.
+    [Theory]
+    [InlineData("true", "mrt_battlepass_season_five")]
+    [InlineData("false", "")]
+    public async Task WithThePassOffNoTrackHasARewardToClaim(string pass, string expected)
+    {
+        using var app = factory.WithWebHostBuilder(b => b.UseSetting("Menus:MaxMastery", "true").UseSetting("Menus:BattlePass", pass));
+        var client = app.CreateClient();
+        client.DefaultRequestHeaders.Add(HydraToken.Header, GameAppFactory.Token());
+        using var response = await client.GetAsync("/ssc/invoke/get_milestone_reward_tracks");
+        byte[] body = await response.Content.ReadAsByteArrayAsync();
+        var answer = JsonNode.Parse(response.Content.Headers.ContentType?.MediaType == HydraBodies.ContentType ? HydraCodec.DecodeToJson(body) : System.Text.Encoding.UTF8.GetString(body))!;
+        using var template = typeof(MenuRules).Assembly.GetManifestResourceStream("OpenVersus.Server.Core.Hiss.hiss-amalgamation.json")!;
+        var tracks = JsonNode.Parse(template)!["body"]!["Data"]!["milestone-reward-tracks"]!["_hydra_compressed"]!.AsObject();
+        var waiting = new List<string>();
+        foreach (var state in answer["body"]!["RewardTrackStates"]!.AsArray())
+        {
+            string slug = state!["TrackSlug"]!.GetValue<string>();
+            var completed = state["CompletedTiers"]!.AsArray().Select(t => t!.GetValue<string>()).ToHashSet();
+            var claimed = state["ClaimedRewards"]!.AsArray().Select(r => r!.GetValue<string>()).ToHashSet();
+            // The game goes by the level: on a track the data does not have, none of its rewards can be listed as claimed.
+            Assert.True(tracks[slug] is not null || state["CurrentTier"]!.GetValue<int>() == 0, slug);
+            if ((tracks[slug]?["data"]?["Tiers"] as JsonArray ?? []).Any(t => completed.Contains(t!["TierGuid"]!.GetValue<string>())
+                && t["Rewards"]!.AsArray().Any(r => !claimed.Contains(r!["RewardGuid"]!.GetValue<string>()))))
+            {
+                waiting.Add(slug);
+            }
+        }
+
+        Assert.Equal(expected, string.Join(",", waiting));
     }
 
     [Fact]

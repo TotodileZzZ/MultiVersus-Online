@@ -273,4 +273,14 @@ public sealed class RewardTrackServiceTests : IAsyncLifetime
         Assert.Equal(1, Track(answer, "mrt_bonus_mission_new")["CurrentScore"]!.GetValue<int>());
         Assert.Equal(0, Track(answer, "mrt_mastery_taz")["CurrentScore"]!.GetValue<int>());
     }
+
+    // A claim kept from OpenVersus' own pass (other ids) left the "!" of the pass tab lit once the game's own was back.
+    [Fact]
+    public void WithThePassOffWhatIsStoredOfItDoesNotCount()
+    {
+        const string pass = "mrt_battlepass_season_five";
+        var stored = new JsonObject { [pass] = new JsonObject { ["CurrentTier"] = 1, ["CompletedTiers"] = new JsonArray("5A44B3F9428A35AEE479AF923854E5DA"), ["ClaimedRewards"] = new JsonArray("A0F1880D11975272AEDA437BBD66A8A8") } };
+        Assert.Same(stored[pass], RewardTrackService.StateOf(pass, stored, battlePass: true));
+        Assert.Equal(RewardTrackService.Initial(pass).ToJsonString(), RewardTrackService.StateOf(pass, stored, battlePass: false).ToJsonString());
+    }
 }

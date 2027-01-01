@@ -114,16 +114,33 @@ internal sealed class RewardTrackService(IServiceProvider services, ILogger<Rewa
     {
         var settings = Settings;
         var stored = await StoredAsync(accountId, ct);
-        bool maxed = Menus.MenuRules.Of(services).MaxMastery;
+        var menus = Menus.MenuRules.Of(services);
+        bool maxed = menus.MaxMastery;
         var states = new JsonArray();
         foreach (var track in s_tracks.Value)
         {
             string slug = track["TrackSlug"]?.GetValue<string>() ?? "";
-            states.Add(settings.Governs(slug) ? Entry(track, Floored(slug, stored?[slug] as JsonObject ?? Initial(slug), settings.AccountLevelFloor)) : maxed && RewardTrackSettings.IsMastery(slug) ? Maxed(slug, track) : track.DeepClone());
+            states.Add(settings.Governs(slug) ? Entry(track, Floored(slug, StateOf(slug, stored, menus.BattlePass), settings.AccountLevelFloor)) : maxed && RewardTrackSettings.IsMastery(slug) ? Maxed(slug, track) : track.DeepClone());
+        }
+
+        // With no pass in the menus nobody can claim its rewards, and one waiting (End Game's tier 1) keeps a "!" lit.
+        if (!menus.BattlePass)
+        {
+            foreach (var state in states.OfType<JsonObject>().Where(s => (s["TrackSlug"]?.GetValue<string>() ?? "").StartsWith(BattlePasses, StringComparison.OrdinalIgnoreCase)))
+            {
+                ClaimCompleted(state);
+            }
         }
 
         return new JsonObject { ["body"] = new JsonObject { ["RewardTrackStates"] = states }, ["metadata"] = null, ["return_code"] = 0 };
     }
+
+    private const string BattlePasses = "mrt_battlepass_";
+
+    /// <summary>The player's own state of a track. With no pass in the menus a battle pass is as never earned, whatever is
+    /// stored: a claim stored from another version of the pass has other ids, and the game took it as not claimed.</summary>
+    internal static JsonObject StateOf(string slug, JsonObject? stored, bool battlePass) =>
+        !battlePass && slug.StartsWith(BattlePasses, StringComparison.OrdinalIgnoreCase) ? Initial(slug) : stored?[slug] as JsonObject ?? Initial(slug);
 
     public async Task<IReadOnlyList<JsonObject>> AddScoreAsync(string accountId, IReadOnlyDictionary<string, int> points, CancellationToken ct)
     {
@@ -283,21 +300,40 @@ internal sealed class RewardTrackService(IServiceProvider services, ILogger<Rewa
             .ToList();
 
     /// <summary>A level track filled (Menus:MaxMastery): the last tier's score, every tier completed and every reward claimed.
-    /// The tier from InfiniteTierThreshold on counts as claimed by HighestClaimedInifiniteTier, not by its rewards.</summary>
+    /// From InfiniteTierThreshold on the game takes a tier as claimed by HighestClaimedInifiniteTier, not by its rewards, and
+    /// a level can be past the last tier: it goes up to the level. Below it every reward has to be listed, the ones given at
+    /// every tier too. Anything short of that is a reward to claim, a "!" on the fighters tab that nothing can put out.</summary>
     internal static JsonObject Maxed(string slug, JsonObject track)
     {
         var tiers = (HissTables.Data("milestone-reward-tracks", slug)?["Tiers"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         var full = (JsonObject)track.DeepClone();
         if (tiers.Count == 0)
         {
+            // A fighter never released (C022): the game has its track and the data here does not, so its rewards cannot be
+            // listed, and at level 99 all of them wait to be claimed on a fighter nobody can open.
+            full["CurrentTier"] = 0;
             return full;
         }
 
         full["CurrentScore"] = (long)tiers.Max(t => RiftsNumber(t["ScoreThreshold"]) ?? 0);
         full["CompletedTiers"] = new JsonArray(tiers.Select(t => t["TierGuid"]?.DeepClone()).ToArray());
-        full["ClaimedRewards"] = new JsonArray(tiers.SelectMany(t => (t["Rewards"] as JsonArray ?? []).OfType<JsonObject>()).Select(r => r["RewardGuid"]?.DeepClone()).ToArray());
-        full["HighestClaimedInifiniteTier"] = RiftsNumber(track["InfiniteTierThreshold"]) is >= 0 ? tiers.Count - 1 : -1;
+        var everyTier = HissTables.Data("milestone-reward-tracks", slug)?["RewardsForEveryTier"] as JsonArray ?? [];
+        full["ClaimedRewards"] = new JsonArray(tiers.SelectMany(t => t["Rewards"] as JsonArray ?? []).Concat(everyTier).OfType<JsonObject>().Select(r => r["RewardGuid"]?.DeepClone()).ToArray());
+        full["HighestClaimedInifiniteTier"] = RiftsNumber(track["InfiniteTierThreshold"]) is >= 0 ? Math.Max(tiers.Count - 1, (int)(RiftsNumber(track["CurrentTier"]) ?? 0)) : -1;
         return full;
+    }
+
+    /// <summary>Lists every reward of the state's completed tiers as claimed.</summary>
+    private static void ClaimCompleted(JsonObject state)
+    {
+        var completed = (state["CompletedTiers"] as JsonArray ?? []).Select(t => t?.GetValue<string>()).ToHashSet();
+        var claimed = state["ClaimedRewards"] as JsonArray ?? [];
+        var have = claimed.Select(r => r?.GetValue<string>()).ToHashSet();
+        var tiers = HissTables.Data("milestone-reward-tracks", state["TrackSlug"]?.GetValue<string>())?["Tiers"] as JsonArray ?? [];
+        var missing = tiers.OfType<JsonObject>().Where(t => completed.Contains(t["TierGuid"]?.GetValue<string>()))
+            .SelectMany(t => (t["Rewards"] as JsonArray ?? []).OfType<JsonObject>())
+            .Select(r => r["RewardGuid"]?.GetValue<string>()).OfType<string>().Where(have.Add).ToList();
+        state["ClaimedRewards"] = new JsonArray(claimed.Select(r => r?.DeepClone()).Concat(missing.Select(g => (JsonNode?)JsonValue.Create(g))).ToArray());
     }
 
     private static long Score(JsonObject state) => (long)(RiftsNumber(state["CurrentScore"]) ?? 0);
