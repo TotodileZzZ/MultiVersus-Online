@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 por(){ rm -rf "$2"; mkdir "$2"; git -C "../$1" -c core.autocrlf=false archive brasil | tar -x -C "$2"; }
 por servidor servidor; por partida partida; por cliente mod
-rm -rf pacote; mkdir pacote; cp -r ../pacote/fonte ../pacote/montar.sh pacote/
+rm -rf pacote; mkdir pacote; cp -r ../pacote/fonte ../pacote/montar.sh ../pacote/montar-release.sh pacote/
 cp ../notebook/*.sh notebook/; cp ../catalogo/* catalogo/
 B=../../BASE-PLUGIN-ONLINE; rm -rf ps5; mkdir -p ps5/base ps5/jogos/mvs ps5/tools; cp $B/base/* ps5/base/
 cp $B/jogos/mvs/{jogo.c,sdk.txt,trocas.h} ps5/jogos/mvs/

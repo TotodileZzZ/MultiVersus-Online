@@ -1,6 +1,6 @@
-﻿param([string]$Jogo = "", [switch]$Remover, [string]$Paks = "$env:LOCALAPPDATA\MultiVersus\Saved\Paks", [switch]$SemRede)
+﻿param([string]$Jogo = "", [switch]$Remover, [string]$Paks = "$env:LOCALAPPDATA\MultiVersus\Saved\Paks", [switch]$SemRede, [string]$Servidor = "")
 $ErrorActionPreference = "Stop"
-$servidor = "192.168.192.23"; $porta = 8000
+$porta = 8000
 $aqui = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 function Parar([string]$texto) { Write-Host ""; Write-Host $texto -ForegroundColor Yellow; exit 1 }
@@ -19,6 +19,16 @@ function Achar-Jogo {
         if (Test-Path -LiteralPath (Join-Path $w "MultiVersus-Win64-Shipping.exe")) { return $w }
     }
     return $null
+}
+
+# O pacote do amigo já vem com o endereço; o público vem com IP_DO_SERVIDOR e pergunta.
+$ajustes = [IO.File]::ReadAllText((Join-Path $aqui "plugins\OpenVersus\OpenVersus.toml"))
+$perguntar = $ajustes.Contains("IP_DO_SERVIDOR")
+if (-not $perguntar) { $Servidor = [regex]::Match($ajustes, 'ServerUrl = "http://([^:/"]+)').Groups[1].Value }
+elseif (-not $Remover) {
+    if (-not $Servidor) { $Servidor = Read-Host "Digite o IP do servidor (peça para quem hospeda)" }
+    $Servidor = $Servidor.Trim(); $ip = $null
+    if ($Servidor -notmatch '^\d{1,3}(\.\d{1,3}){3}$' -or -not [Net.IPAddress]::TryParse($Servidor, [ref]$ip)) { Parar "Isso não é um IP (exemplo: 192.168.0.10). Nada foi mudado." }
 }
 
 if (-not $Jogo) { $Jogo = Achar-Jogo }
@@ -54,7 +64,7 @@ if (-not (Test-Path -LiteralPath $marca)) {
     if (Test-Path -LiteralPath $dll) { Move-Item -LiteralPath $dll -Destination $copiaDll }
 }
 New-Item -ItemType Directory -Force -Path $mod | Out-Null
-Set-Content -LiteralPath $marca -Value "Instalado pelo pacote do amigo." -Encoding UTF8
+Set-Content -LiteralPath $marca -Value "Instalado pelo pacote do MultiVersus Online." -Encoding UTF8
 Copy-Item -Path (Join-Path $aqui "plugins\OpenVersus\*") -Destination $mod -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $aqui "xinput1_3.dll") -Destination $dll -Force
 
@@ -62,6 +72,7 @@ foreach ($f in Get-ChildItem -LiteralPath (Join-Path $aqui "plugins\OpenVersus")
     $destino = Join-Path $mod $f.FullName.Substring((Join-Path $aqui "plugins\OpenVersus").Length + 1)
     if (-not (Test-Path -LiteralPath $destino) -or (Get-Item -LiteralPath $destino).Length -ne $f.Length) { Parar "O arquivo $($f.Name) não ficou no lugar. O antivírus pode ter barrado. Não desligue o antivírus: mande um print para quem te passou o pacote." }
 }
+if ($perguntar) { [IO.File]::WriteAllText((Join-Path $mod "OpenVersus.toml"), $ajustes.Replace("IP_DO_SERVIDOR", $Servidor), (New-Object Text.UTF8Encoding($false))) }
 Write-Host "Mod instalado." -ForegroundColor Green
 
 if (-not $SemRede) {
@@ -69,5 +80,5 @@ if (-not $SemRede) {
     $c = New-Object Net.Sockets.TcpClient
     try { $ok = $c.ConnectAsync($servidor, $porta).Wait(6000) -and $c.Connected } catch { $ok = $false } finally { $c.Close() }
     if ($ok) { Write-Host "Servidor encontrado. Pode abrir o jogo pela Steam." -ForegroundColor Green }
-    else { Write-Host "O mod está instalado, mas o servidor não respondeu. Confira o ZeroTier (passo 1 do LEIA-ME) e se o servidor está ligado, e rode este instalador de novo." -ForegroundColor Yellow }
+    else { Write-Host "O mod está instalado, mas o servidor não respondeu. Confira o LEIA-ME e se o servidor ($Servidor) está ligado, e rode este instalador de novo." -ForegroundColor Yellow }
 }

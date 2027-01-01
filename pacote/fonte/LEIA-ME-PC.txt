@@ -1,0 +1,23 @@
+﻿MULTIVERSUS ONLINE - PC
+=======================
+
+Somente para o MultiVersus da Steam, no Windows 10 ou 11. O jogo precisa já
+estar na sua biblioteca: este zip não traz nenhum arquivo dele.
+
+Você também precisa de um servidor ligado (o seu ou o de um amigo). Como montar
+um: https://github.com/TotodileZzZ/MultiVersus-Online
+
+1) Extraia o zip inteiro (não rode de dentro do zip).
+2) Com o jogo fechado, abra INSTALAR.cmd e digite o IP do servidor.
+3) No fim deve aparecer "Servidor encontrado". Abra o jogo pela Steam.
+
+Para mudar o IP, rode o INSTALAR.cmd de novo.
+Para tirar tudo, abra REMOVER.cmd: o que havia antes volta.
+
+As lutas passam pelo servidor. A ligação direta entre os jogadores (P2P) não vem
+aqui, porque o programa dela só funciona com o servidor para o qual foi feito:
+veja "Compilar no Windows" no README.
+
+Se o antivírus reclamar, não desligue: confira se baixou da página acima.
+Gratuito. O mod é o OpenVersus (licença MIT, na pasta "arquivos"), com nossos
+ajustes. MultiVersus pertence à Warner Bros.; este projeto não tem ligação com ela.

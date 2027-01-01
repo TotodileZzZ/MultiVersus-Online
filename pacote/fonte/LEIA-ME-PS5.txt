@@ -1,0 +1,20 @@
+﻿MULTIVERSUS ONLINE - PS5
+========================
+
+Somente para o jogo nativo de PS5, PPSA03190 versão 01.055.000, em console com
+nexHEN. Não serve para PS4 nem para outra versão. Por sua conta e risco.
+
+Com o jogo FECHADO:
+1) Ponha o mvs.prx em /data/GoldHEN/plugins/
+2) Escreva só o IP do servidor no server.txt e ponha em /data/GoldHEN/MVS/
+3) Em /data/nexHEN/plugins.ini, acrescente:
+[PPSA03190]
+/data/GoldHEN/plugins/mvs.prx?autoload
+
+Ao abrir o jogo aparece um aviso na tela: confira o IP. Se o server.txt não puder
+ser lido, o plugin usa o endereço reserva 192.168.1.19.
+
+Não precisa mudar o DNS nem entrar na PSN. O nome no jogo é o do usuário do
+console. O que o plugin fez fica em /data/GoldHEN/MVS/plugin.log (não publique).
+
+Servidor e código: https://github.com/TotodileZzZ/MultiVersus-Online

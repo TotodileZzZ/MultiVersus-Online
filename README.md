@@ -17,6 +17,17 @@ feito sobre o [OpenVersus](https://github.com/openversus) (licença MIT).
 
 O primeiro commit é o código original, com a versão exata de cada parte. Do segundo em diante estão as nossas mudanças.
 
+## Baixar
+
+Os arquivos prontos estão na [release](https://github.com/TotodileZzZ/MultiVersus-Online/releases), um zip para cada aparelho, com
+as instruções dentro. Baixe só o do seu:
+
+- **PC (Steam):** o instalador pergunta o IP do servidor.
+- **PS5 (`PPSA03190` 01.055.000, com nexHEN):** o IP vai no `server.txt`.
+
+É preciso ter um servidor ligado: veja "Colocar no ar". O zip do PC não traz o nó P2P, que só aceita o servidor para o qual
+foi compilado; sem ele, as lutas passam pelo servidor. Para ter P2P, compile o nó com o seu endereço e a sua chave.
+
 ## Nossas mudanças
 
 - Quem entra recebe o nome público da Steam em vez de `OpenVersus_123...`.
@@ -68,6 +79,7 @@ Portas: 8000 e 3001 (TCP), 41234 e 41235 (UDP).
   /data/GoldHEN/MVS <IP do servidor>`, com o jogo fechado. Precisa do LLVM e do OpenOrbis (pasta na variável `RB4`).
   Mexer no console é por sua conta e risco.
 - **Pacote do amigo:** `pacote/montar.sh <pasta do mod oficial extraído>`, com o número da rede em `pacote/rede.txt`.
+- **Zips da release:** `pacote/montar-release.sh <versão>`.
 
 ## O que não está aqui
 
