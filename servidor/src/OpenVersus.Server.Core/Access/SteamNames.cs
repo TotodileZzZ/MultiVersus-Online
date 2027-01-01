@@ -37,7 +37,21 @@ internal static class SteamNames
         try
         {
             http.MaxResponseContentBufferSize = MaxProfileBytes;
-            string? name = Clean(Parse(await http.GetStringAsync($"https://steamcommunity.com/profiles/{steamId}?xml=1", ct)));
+            return await FreeAsync(Parse(await http.GetStringAsync($"https://steamcommunity.com/profiles/{steamId}?xml=1", ct)), player, players, rules, log, ct);
+        }
+        catch (Exception e) when (e is HttpRequestException or XmlException || (e is OperationCanceledException && !ct.IsCancellationRequested))
+        {
+            log.LogWarning("The Steam name of player {Player} could not be read ({Error}); tried again at the next login", player, e.Message);
+            return null;
+        }
+    }
+
+    /// <summary><paramref name="wanted"/> cleaned and, when another player has it, numbered; null when it cannot be used.</summary>
+    public static async Task<string?> FreeAsync(string? wanted, ObjectId player, IMongoCollection<BsonDocument> players, INameRules rules, ILogger log, CancellationToken ct)
+    {
+        try
+        {
+            string? name = Clean(wanted);
             if (name is null)
             {
                 return null;
@@ -45,7 +59,7 @@ internal static class SteamNames
 
             if (rules.Check(name).Hit is not null)
             {
-                log.LogInformation("The Steam name of player {Player} contains a listed term: not used", player);
+                log.LogInformation("The Steam or console name of player {Player} contains a listed term: not used", player);
                 return null;
             }
 
@@ -60,9 +74,9 @@ internal static class SteamNames
                 }
             }
         }
-        catch (Exception e) when (e is HttpRequestException or XmlException or MongoException || (e is OperationCanceledException && !ct.IsCancellationRequested))
+        catch (MongoException e)
         {
-            log.LogWarning("The Steam name of player {Player} could not be read ({Error}); tried again at the next login", player, e.Message);
+            log.LogWarning("The Steam or console name of player {Player} could not be read ({Error}); tried again at the next login", player, e.Message);
         }
 
         return null;

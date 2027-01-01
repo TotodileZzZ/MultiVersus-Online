@@ -36,7 +36,7 @@ public sealed class FighterPassTests
         Assert.Equal(16, Tiers(table, Lebron).Count);
     }
 
-    [Fact]
+    [Fact(Skip = "Original game: the fighter tracks are WB's, without the OpenVersus extension")]
     public void SixteenExtraTiersMakeTiers17To32WithTheInfinityCardAtTheEnd()
     {
         var game = GameTracks();
@@ -53,7 +53,7 @@ public sealed class FighterPassTests
         Assert.Equal(before, game.ToJsonString());
     }
 
-    [Fact]
+    [Fact(Skip = "Original game: the fighter tracks are WB's, without the OpenVersus extension")]
     public void TheExtraTiersRepeatTheTracksRewardsUnderNewGuids()
     {
         var tiers = Tiers(FighterPass.Extend(GameTracks(), s_season2), Lebron);
@@ -127,7 +127,7 @@ public sealed class FighterPassSwitchTests
 {
     private const string Lebron = "mrt_mastery_lebron";
 
-    [Fact]
+    [Fact(Skip = "Original game: the fighter tracks are WB's, without the OpenVersus extension")]
     public void OnTheCapIsTheNewEndAndAFinishedFighterGoesOnTowardsTier17()
     {
         try

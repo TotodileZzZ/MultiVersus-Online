@@ -109,7 +109,7 @@ public sealed class RewardTrackServiceTests : IAsyncLifetime
         // A battle pass: its threshold-0 tier is reached (CurrentTier 1), and claimed; End Game's leaves it to claim.
         var pass = Track(answer, "mrt_battlepass_season_five");
         Assert.Equal(1, pass["CurrentTier"]!.GetValue<int>());
-        Assert.Equal(["5A44B3F9428A35AEE479AF923854E5DA"], pass["CompletedTiers"]!.AsArray().Select(t => t!.GetValue<string>()));
+        Assert.Equal(["5A44B3F9428A35AEE479AF923854E5D7"], pass["CompletedTiers"]!.AsArray().Select(t => t!.GetValue<string>()));
         Assert.Empty(pass["ClaimedRewards"]!.AsArray());
         var older = Track(answer, "mrt_battlepass_season_four");
         Assert.NotEmpty(older["CompletedTiers"]!.AsArray());

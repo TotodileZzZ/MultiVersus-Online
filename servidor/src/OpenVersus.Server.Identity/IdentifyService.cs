@@ -145,6 +145,7 @@ internal sealed class IdentifyService(
             new HashEntry("deviceIds", IdentityRules.DeviceIdsJson(identity.DeviceIds).ToJsonString()),
             new HashEntry("runtime", identity.Runtime),
             new HashEntry("virtualMachine", identity.VirtualMachine ? "1" : ""),
+            new HashEntry(ConsoleNames.Field, ConsoleNames.Of(body)),
         ]);
         await redis.KeyExpireAsync(key, s_recordLifetime);
         log.LogInformation("Identity registered for IP {Ip} - steam:{Steam} epic:{Epic} install:{Install} hardware:{Hardware} devices:{Devices} runtime:{Runtime}{Vm} version:{Version} identity:{Registered} node:{Node}",

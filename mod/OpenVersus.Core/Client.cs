@@ -278,10 +278,6 @@ public sealed class Client
         GameThread.Attach(Log);
         StartRollbackNode(isGame);
         Objects = new ObjectFinder(Image, ProcessMemory.Instance, EngineNames.Instance, Log, tryObjectArray: Status.UeFuncs);
-        StockRulesHooks.Attach(Objects);
-        SquadSwap.Attach(Objects);
-        TagSwap.Attach(Objects);
-        LabRandomFighter.Attach(Objects);
         StartBackgroundWork();
         return true;
     }
@@ -329,35 +325,10 @@ public sealed class Client
     /// </summary>
     private StartupUpdate.Outcome RunStartupUpdate()
     {
-        // OVS paks live in the game's Saved folder, %LOCALAPPDATA%\MultiVersus\Saved\Paks: one of
-        // the folders the engine mounts paks from (verified in game 2026-09-26), always writable,
-        // and left alone by Steam. The updater's own files sit beside it in Saved\OpenVersus, on
-        // the same drive, so installing is a rename. Under Proton this is the prefix's AppData.
-        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        string? saved = string.IsNullOrEmpty(localAppData) ? null : Path.Combine(localAppData, "MultiVersus", "Saved");
-        if (saved == null)
-        {
-            Log.Warn("[Update] No local AppData folder; paks cannot be updated");
-        }
-
-        // <game>/MultiVersus/Binaries/Win64/<exe>: hand-installed paks were in <game>/MultiVersus/Content/Paks.
-        string? exeDirectory = Path.GetDirectoryName(Environment.ProcessPath);
-        string? gameDirectory = exeDirectory == null ? null : Path.GetDirectoryName(Path.GetDirectoryName(exeDirectory));
-        string? contentPaks = gameDirectory == null ? null : Path.Combine(gameDirectory, "Content", "Paks");
-
         var download = new WinHttpTransport(useSystemProxy: true);
         var plugins = new AutoUpdate(Settings.ServerUrl, _pluginPath, _installDirectory, Http, download, Log, Log.Close);
-        string work = saved == null ? "" : Path.Combine(saved, Layout.FolderName);
-        var paks = saved == null ? null : new PakUpdate(Path.Combine(saved, "Paks"), Path.Combine(work, "update-staging"),
-            Path.Combine(work, "pak-backup"), Path.Combine(work, "PakHashes.txt"), download, Log, Settings.ReleaseOwner)
-        {
-            LegacyDirectory = contentPaks,
-            LegacyBackupDirectory = Path.Combine(work, "old-content-paks"),
-        };
-        if (paks != null && paks.ReleaseOwner != PakUpdate.DefaultOwner)
-        {
-            Log.Warn($"[Update] Testing: paks may download from {paks.ReleaseOwner}'s releases ([Settings.Debug] ReleaseOwner)");
-        }
+        // MODO ORIGINAL: os paks OVS_* (regras, telas e itens do OpenVersus) nao sao baixados nem usados.
+        PakUpdate? paks = null;
         // The rollback node beside the game: kept at the release's version for the platform the game runs on (a Mac is
         // asked which it is, since Wine cannot see that), unless a developer keeps their own build.
         NodeUpdate? node = null;
@@ -461,28 +432,7 @@ public sealed class Client
             poller.Start();
             _shutdown.Add(poller.Stop);
 
-            // The main menu's server panel: players online and the queues, from the server's live-matches feed.
-            var panel = new ServerStatusPanel(Settings.ServerUrl, Http, Objects, Image, Log);
-            panel.Start();
-            _shutdown.Add(panel.Stop);
-
-            // Squad Fight: the pregame squad picker in Squad Fight lobbies (and the pregame and post-match scenes it drives).
-            var picker = new SquadPicker(Settings.ServerUrl, Http, Objects, Image, Log);
-            picker.Start();
-            _shutdown.Add(picker.Stop);
-
-            // Squad Fight: the match HUD (the squad's icons at the top, taken off as each is KO'd).
-            var squadHud = new SquadHud(Objects, Image, Log);
-            squadHud.Start();
-            _shutdown.Add(squadHud.Stop);
-
-            // Tag Team (2026-11-20): the match HUD strip (the benched partner and the tag cooldown), in Tag Team matches only.
-            var tagHud = new TagHud(Objects, Image, Log);
-            tagHud.Start();
-            _shutdown.Add(tagHud.Stop);
-
-            // The Beta Speed a match with the mutator runs at is the server's: every player and the rollback server must agree.
-            Start("OVS client settings", () => new ClientSettingsFetch(Settings.ServerUrl, Http, Log, GameSpeedHooks.SetBetaSpeed).Run());
+            // MODO ORIGINAL: sem painel, Squad Fight, Tag Team e Beta Speed.
         }
 
         if (Settings.EnableServerProxy && !string.IsNullOrEmpty(Settings.ServerUrl))
@@ -513,11 +463,6 @@ public sealed class Client
             var state = State;
             var problem = Settings.Problem;
             Start("OVS startup notices", () => StartupNotices.Run(state, problem, Log, updated));
-        }
-
-        if (Status.PvPBotsOff)
-        {
-            Start("OVS PvPBots", () => PvPBotsPatch.Run(Log));
         }
 
         var env = Env!;
@@ -642,15 +587,7 @@ public sealed class Client
         if (Settings.HookUe)
         {
             Status.UeFuncs = Apply("UE Funcs", c, UeFunctionHooks.Apply);
-            Status.Stocks = Apply("Stock Rules", c, StockRulesHooks.Apply);
-            Status.FriendlyFire = Apply("Friendly Fire", c, FriendlyFireHooks.Apply);
-            Apply("Squad swap", c, SquadSwap.Apply);
-            Apply("Squad stats", c, SquadStats.Apply);
-            Apply("Tag swap", c, TagSwap.Apply);   // after both: a tag reuses SquadSwap's steps, and SquadStats' FixedTick hook drives it
-            Apply("Match point", c, MatchPointHooks.Apply);   // 2026-11-20: no "match point" announcer line from our swaps and tags
-            GameSpeedHooks.Attach(Log, Settings.LabGameSpeedPercent);
-            Status.CreatorCredits = Apply("Creator Credits", c, CreatorCreditHooks.Apply);
-            Status.LabRandomFighter = Apply("Lab Random Fighter", c, LabRandomFighter.Apply);
+            // MODO ORIGINAL: nenhuma regra, modo ou item do OpenVersus (Stock Rules, Friendly Fire, Squad, Tag, Game Speed, Creator).
         }
 
         // CloseForUpdate uses it to close the game the engine's way; a quit the game asks for itself is reported to the server.
@@ -690,9 +627,7 @@ public sealed class Client
         Status.TelemetryRecordOff = Apply("TelemetryRecord", c, TelemetryPatch.ApplyRecord);
         Status.TelemetryShopOff = Apply("TelemetryShop", c, TelemetryPatch.ApplyShop);
 
-        // Not a setting: 1v1 and 2v2 queues wait for a real opponent instead of switching to a bot
-        // match after about two minutes. Casual and arena keep their bot fallback.
-        Status.PvPBotsOff = Apply("PvPBots", c, PvPBotsPatch.Apply);
+        // MODO ORIGINAL: as filas 1v1 e 2v2 voltam a cair numa luta contra bots depois de uns dois minutos.
 
         // Not a setting: the identity token on the game's login is what ties a player to their own
         // account rather than to whoever last registered from their IP. The game's /access has no

@@ -10,6 +10,7 @@ feito sobre o [OpenVersus](https://github.com/openversus) (licença MIT).
 | `servidor/` | login, salas, filas, perfil e loja (C#/.NET 10, MongoDB e Redis, em Docker) | `openversus/ovs-http-server` |
 | `partida/` | a luta em si: o nó P2P, o servidor reserva e o ponto de encontro | `openversus/ovs-rollback-server` |
 | `mod/` | o mod do jogo no PC (arquivo `.asi`) | `openversus/ovs-client` |
+| `ps5/` | plugin do jogo nativo de PS5 (v01.055), para console com nexHEN | nosso |
 | `pacote/` | instalador para mandar a um amigo | nosso |
 | `notebook/` | scripts para instalar e configurar no servidor | nosso |
 | `catalogo/` | gera a lista de personagens e itens que o banco novo precisa | nosso |
@@ -21,6 +22,10 @@ O primeiro commit é o código original, com a versão exata de cada parte. Do s
 - Quem entra recebe o nome público da Steam em vez de `OpenVersus_123...`.
 - Saíram o cartão, o link e o botão que levavam à página externa de trocar o nome.
 - Catálogo com 1869 itens, sem o qual nenhum personagem aparece liberado.
+- **Jogo como era no fim:** saíram as regras, os modos, o painel e os arquivos extras do OpenVersus; voltaram o passe
+  da Temporada 5 e as maestrias da Warner.
+- **PS5:** o plugin leva o jogo ao nosso servidor, sem PSN, passa pela trava de data e evita a queda no fim da luta.
+  A conta usa o nome do usuário do console.
 - O nó P2P confia no nosso servidor e na nossa chave pública (`partida/pki/casa`).
 
 ## Situação em 01/01/2027
@@ -30,8 +35,9 @@ O primeiro commit é o código original, com a versão exata de cada parte. Do s
 | Login, menus e personagens no PC | funcionando |
 | Luta contra bot em sala personalizada | funcionando |
 | Luta entre dois PCs | falta testar |
-| Filas e ranqueada | falta testar |
-| PS5 | em análise |
+| Luta contra bot no PS5 | funcionando |
+| PS5 contra PC, pela fila 1v1 | funcionando |
+| Ranqueada, 2v2 e todos contra todos | falta testar |
 | Comprar na loja | fecha o jogo (também no OpenVersus) |
 
 ## Colocar no ar
@@ -43,7 +49,8 @@ No servidor (Debian), com `servidor/`, `partida/` e os scripts em `~/multiversus
 3. `bash scripts/construir.sh`
 4. `servidor/deploy/ovs.sh check` e depois `servidor/deploy/ovs.sh up`
 5. `bash scripts/carregar-catalogo.sh`
-6. No `env/services.env`: `SteamNames__Enabled=true`, para usar o nome da Steam.
+
+Os endereços `192.168.x.x` que aparecem nos arquivos são da nossa rede local: troque pelos seus.
 
 Portas: 8000 e 3001 (TCP), 41234 e 41235 (UDP).
 
@@ -53,6 +60,9 @@ Portas: 8000 e 3001 (TCP), 41234 e 41235 (UDP).
 - **Nó:** em `partida/`,
   `dotnet publish OVSRollbackNode/OVSRollbackNode.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:IncludeNativeLibrariesForSelfExtract=true "-p:NodeTrust=<endereço> <chave pública>" -p:NodeVersion=<versão do mod> -o out/node-win-x64`.
   A versão tem de ser igual à do mod, senão ele troca o nó pelo oficial.
+- **Plugin do PS5:** em `ps5/`, `bash tools/build.sh mvs` e depois `python tools/instala.py <IP do PS5> PPSA03190 mvs
+  /data/GoldHEN/MVS <IP do servidor>`, com o jogo fechado. Precisa do LLVM e do OpenOrbis (pasta na variável `RB4`).
+  Mexer no console é por sua conta e risco.
 - **Pacote do amigo:** `pacote/montar.sh <pasta do mod oficial extraído>`, com o número da rede em `pacote/rede.txt`.
 
 ## O que não está aqui

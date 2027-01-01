@@ -20,8 +20,7 @@ Você precisa de:
    - No fim deve aparecer "Servidor encontrado".
 
 3) PRIMEIRA VEZ NO JOGO
-   - Abra o MultiVersus pela Steam. Na primeira vez ele baixa uns 380 MB e
-     pode fechar sozinho. Se fechar, abra de novo.
+   - Abra o MultiVersus pela Steam, como sempre.
    - Se o Firewall do Windows perguntar sobre "OVS.Rollback.Node", marque as
      redes privadas e públicas e permita. É por ele que um jogo fala com o
      outro.

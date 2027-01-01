@@ -13,14 +13,12 @@ namespace OpenVersus.Server.Core.Tests.Inventory;
 public sealed class OwnershipTests
 {
     [Fact]
-    public void BattlePassFighterPassAndTheBadgeAreRestricted()
+    public void OnlyTheBadgeIsRestricted()
     {
-        Assert.True(Ownership.IsRestricted("skin_ovs_painter_beetlejuice"));     // the battle pass's tier 48
-        Assert.True(Ownership.IsRestricted("skin_ovs_chromium_shaggy"));         // a Fighter Pass's last tier
         Assert.True(Ownership.IsRestricted("stat_tracking_bundle_ovs_dev"));
         Assert.True(Ownership.IsDevBadge("stat_tracking_bundle_ovs_dev"));
         Assert.False(Ownership.IsRestricted("skin_shaggy_default"));
-        Assert.True(Ownership.IsRestricted("taunt_bananaguard_onetoughbanana"));  // the battle pass's tier 3
+        Assert.False(Ownership.IsRestricted("skin_C027_s14"));  // WB's battle pass: everyone owns its items
         Assert.False(Ownership.IsRestricted("taunt_bananaguard_mamasaid"));
         Assert.False(Ownership.IsRestricted(null));
     }
@@ -40,9 +38,9 @@ public sealed class OwnershipTests
     public void TheHissOwnsByDefaultEverythingButTheRestricted()
     {
         static BsonDocument Asset(string type, string slug) => new() { ["assetType"] = type, ["enabled"] = true, ["slug"] = slug };
-        var values = HissService.Values(1, 2, [Asset("SkinData", "skin_shaggy_default"), Asset("SkinData", "skin_ovs_chromium_shaggy"),
-            Asset("StatTrackingBundleData", "stat_tracking_bundle_ovs_dev"), Asset("SkinData", "skin_ovs_painter_beetlejuice")]);
-        Assert.Equal(["skin_shaggy_default"], values["{{assets:all}}"]!.AsArray().Select(s => s!.GetValue<string>()));
+        var values = HissService.Values(1, 2, [Asset("SkinData", "skin_shaggy_default"), Asset("SkinData", "skin_C027_s14"),
+            Asset("StatTrackingBundleData", "stat_tracking_bundle_ovs_dev")]);
+        Assert.Equal(["skin_shaggy_default", "skin_C027_s14"], values["{{assets:all}}"]!.AsArray().Select(s => s!.GetValue<string>()));
         // The lists by type still name them: they exist, nobody owns them by default.
         Assert.Contains("stat_tracking_bundle_ovs_dev", values["{{assets:StatTrackingBundleData}}"]!.AsArray().Select(s => s!.GetValue<string>()));
     }

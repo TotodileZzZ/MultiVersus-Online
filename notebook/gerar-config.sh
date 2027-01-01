@@ -15,6 +15,21 @@ sed -e "s|^REDIS_PW=.*|REDIS_PW=$REDISPW|" -e "s|ovs:change-me@|ovs:$MONGO@|" \
     -e "s|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$(r 16)|" -e "s|^DATA_ASSET_TOKEN=.*|DATA_ASSET_TOKEN=$(r)|" \
     "$D/env/services.env.example" > "$B/env/services.env.tmp"
 sed "s|^Server__MatchUpdateKey=.*|Server__MatchUpdateKey=$MATCH|" "$D/env/relay.env.example" > "$B/env/relay.env"
+# sem isto ele se desliga a cada 8,5 min, mesmo com luta no meio
+echo "Server__MementoMori=false" >> "$B/env/relay.env"
+# lutas do console: uma porta so, a do relay; e o jogo como era no encerramento, sem os extras do OpenVersus
+cat >> "$B/env/services.env.tmp" <<'X'
+SteamNames__Enabled=true
+ROLLBACK_UDP_PORT_LOW=41234
+ROLLBACK_UDP_PORT_HIGH=41234
+Modes__NormalMutators=
+Modes__Ranked1v1Mutators=
+Modes__Ranked2v2Mutators=
+Ffa__Mutators=
+TestingGrounds__Enabled=false
+Twosday__Enabled=false
+Clients__RequiredPaks=off
+X
 sed "s|^MONGO_INITDB_ROOT_PASSWORD=.*|MONGO_INITDB_ROOT_PASSWORD=$MONGO|" "$D/env/mongo.env.example" > "$B/env/mongo.env"
 sed "s|>change-me|>$REDISPW|" "$D/env/redis.conf.example" > "$B/env/redis.conf"; chmod 644 "$B/env/redis.conf"
 sed -e "s|^OVS_PROJECT=.*|OVS_PROJECT=multiversus|" -e "s|^OVS_NETWORK=.*|OVS_NETWORK=multiversus|" \

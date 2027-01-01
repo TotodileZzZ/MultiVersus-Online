@@ -277,6 +277,19 @@ internal sealed partial class AccessService(
             }
         }
 
+        // A console has no Steam: its player is called what the console's user is called (ConsoleNames, from its registration).
+        if (forced is null && steamName is null && RandomName().IsMatch(name) && provedSteam.Length == 0 && ip.Length > 0
+            && services.GetService<IOptionsMonitor<SteamNameSettings>>()?.CurrentValue.Enabled == true
+            && await redis.HashGetAsync($"identity:{ip}", ConsoleNames.Field) is { HasValue: true } consoleName)
+        {
+            steamName = await SteamNames.FreeAsync(consoleName.ToString(), player.Id, players, names, log, ct);
+            if (steamName is not null)
+            {
+                player.Set("name", steamName);
+                log.LogInformation("Player {Player} is named after their console user: {Name}", id, steamName);
+            }
+        }
+
         // A ranked set left over from before a restart.
         if (await redis.StringGetAsync($"player_ranked_set:{id}") is { HasValue: true } staleSet && staleSet.ToString().Length > 0)
         {
